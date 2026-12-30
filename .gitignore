@@ -1,0 +1,24 @@
+# Generated previews and local releases
+/*-Preview.html
+*.zip
+*.crx
+*.pem
+
+# Personal backups, profiles and local configuration
+*-settings-*.json
+*backup*.json
+*.private.json
+*.key
+.env
+.env.*
+*.log
+*.local
+user-data/
+playwright-report/
+test-results/
+/.tests/
+/tests/
+node_modules/
+.DS_Store
+Thumbs.db
+.unslop-anything/

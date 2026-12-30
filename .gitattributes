@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+# Keep the supplied assets byte-identical across checkouts.
+extension/assets/icons/*.svg text eol=crlf

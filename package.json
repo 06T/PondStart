@@ -1,0 +1,11 @@
+{
+  "name": "pondstart",
+  "version": "2.1.2",
+  "private": true,
+  "license": "MIT",
+  "description": "A customizable ASCII pond for new tabs in Chromium browsers.",
+  "scripts": {
+    "test": "node check-release.mjs",
+    "build": "node build-preview.mjs"
+  }
+}

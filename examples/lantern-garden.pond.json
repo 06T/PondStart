@@ -1,0 +1,159 @@
+{
+  "format": "pondstart.pond",
+  "version": 1,
+  "name": "Lantern Garden",
+  "settings": {
+    "pondPalette": "crimson",
+    "pondCycle": {
+      "enabled": true,
+      "source": "fixed",
+      "phase": "dusk",
+      "strength": 96,
+      "reflections": true,
+      "activity": true
+    },
+    "pondSeason": {
+      "enabled": true,
+      "mode": "mix",
+      "hemisphere": "north",
+      "speed": 60,
+      "petals": {
+        "enabled": true,
+        "amount": 86
+      },
+      "fireflies": {
+        "enabled": true,
+        "amount": 118
+      },
+      "leaves": {
+        "enabled": false,
+        "amount": 75
+      },
+      "snow": {
+        "enabled": false,
+        "amount": 65
+      }
+    },
+    "pondRule": {
+      "enabled": true,
+      "weight": 4,
+      "timed": true,
+      "from": "17:00",
+      "to": "23:00",
+      "weather": "any",
+      "season": "any"
+    },
+    "showKoi": true,
+    "koiStyle": {
+      "count": 3,
+      "size": 100,
+      "speed": 100,
+      "palette": "pond",
+      "colors": null
+    },
+    "showTurtle": false,
+    "turtleStyle": {
+      "count": 1,
+      "size": 100,
+      "speed": 100,
+      "palette": "pond",
+      "colors": null
+    },
+    "showDragonfly": true,
+    "dragonflyStyle": {
+      "count": 2,
+      "size": 80,
+      "speed": 100,
+      "palette": "pond",
+      "colors": null
+    },
+    "showJellyfish": false,
+    "jellyfishStyle": {
+      "count": 1,
+      "size": 100,
+      "speed": 100,
+      "palette": "pond",
+      "colors": null
+    },
+    "showLilies": true,
+    "liliesStyle": {
+      "count": 3,
+      "size": 100,
+      "speed": 100,
+      "palette": "pond",
+      "colors": null
+    },
+    "showManta": false,
+    "mantaStyle": {
+      "count": 1,
+      "size": 100,
+      "speed": 100,
+      "palette": "pond",
+      "colors": null
+    },
+    "showOctopus": false,
+    "octopusStyle": {
+      "count": 1,
+      "size": 100,
+      "speed": 100,
+      "palette": "pond",
+      "colors": null
+    },
+    "showAxolotl": false,
+    "axolotlStyle": {
+      "count": 1,
+      "size": 100,
+      "speed": 100,
+      "palette": "pond",
+      "colors": null
+    },
+    "showButterfly": false,
+    "butterflyStyle": {
+      "count": 1,
+      "size": 100,
+      "speed": 100,
+      "palette": "pond",
+      "colors": null
+    },
+    "showDragon": true,
+    "dragonStyle": {
+      "count": 1,
+      "size": 100,
+      "speed": 65,
+      "palette": "pond",
+      "colors": null
+    },
+    "pondWeather": {
+      "mode": "manual",
+      "intensity": 100,
+      "rainType": "rain",
+      "lightType": "sun",
+      "layers": {
+        "rain": {
+          "enabled": false,
+          "amount": 100
+        },
+        "snow": {
+          "enabled": false,
+          "amount": 100
+        },
+        "fog": {
+          "enabled": true,
+          "amount": 17
+        },
+        "cloud": {
+          "enabled": false,
+          "amount": 100
+        },
+        "wind": {
+          "enabled": false,
+          "amount": 100
+        },
+        "light": {
+          "enabled": false,
+          "amount": 100
+        }
+      }
+    }
+  }
+}

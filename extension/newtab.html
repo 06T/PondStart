@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en" data-theme="charcoal" data-pond="true" data-type="software" data-radius="soft" data-buttons="solid">
+<head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="page-type" content="software"><meta name="site-kind" content="software"><meta name="description" content="PondStart new tab with web and image search, quick links, and local notes."><meta name="theme-color" content="#191919"><title>PondStart · New Tab</title><link rel="icon" href="assets/pondstart48.png"><link rel="stylesheet" href="styles.css"><script type="module" src="app.mjs"></script></head>
+<body>
+ <canvas id="pond" aria-hidden="true"></canvas>
+ <a class="skip-link" href="#workspace">Skip to search</a>
+ <header class="topbar">
+  <button id="open-notes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9zM14 21v-5a2 2 0 0 1 2-2h5M8 8h8M8 12h4"/></svg>Notes</button>
+  <div class="weather-stack">
+   <button id="weather-widget" aria-haspopup="dialog" aria-controls="settings" hidden><span id="sky-symbol" aria-hidden="true"></span><span id="weather-temp"></span><span id="weather-short"></span></button>
+   <a class="weather-source" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+  </div>
+  <div id="clock" class="clock"><time id="time"></time><span id="date"></span></div>
+ </header>
+ <main id="workspace" tabindex="-1">
+  <section class="search-space" aria-label="PondStart search">
+   <div class="brand"><img id="brand-logo" src="assets/pondstart.png" alt="PondStart" draggable="false"><canvas id="brand-ascii" role="img" aria-label="PondStart in ASCII" hidden></canvas><span id="brand-fallback" hidden>PondStart</span></div>
+   <h1 id="greeting"></h1>
+   <div class="search-area">
+    <div class="tabs" role="tablist" aria-label="Search type"><button class="tab" role="tab" id="tab-web" aria-controls="text-search" aria-selected="true" data-mode="web">Web</button><button class="tab" role="tab" id="tab-anime" aria-controls="text-search" aria-selected="false" data-mode="anime" tabindex="-1">Anime & language</button><button class="tab" role="tab" id="tab-reverse" aria-controls="image-search" aria-selected="false" data-mode="reverse" tabindex="-1">Reverse image</button></div>
+    <div id="text-search" role="tabpanel" aria-labelledby="tab-web">
+      <form id="search-form" class="searchbox" autocomplete="off">
+       <span class="search-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span>
+       <input id="query" name="q" type="search" aria-label="Search query" placeholder="Search the web or enter a URL" spellcheck="false">
+       <div class="provider-picker">
+        <select id="search-provider" aria-label="Search provider"></select>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+       </div>
+       <button class="search-submit" type="submit" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+      </form>
+    </div>
+    <div id="image-search" role="tabpanel" aria-labelledby="tab-reverse" hidden>
+      <form id="image-url-form" class="searchbox" autocomplete="off">
+       <span class="search-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-5 3 3 4-4 5 5"/></svg></span>
+       <input id="image-url" type="url" aria-label="Image URL" placeholder="Paste an image URL" spellcheck="false">
+       <div class="provider-picker">
+        <select id="image-provider" aria-label="Image search provider"></select>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+       </div>
+       <button class="search-submit" type="submit" aria-label="Search image URL"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+      </form>
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose an image or drop one here"><span id="drop-label">Drop an image here, paste one, or <u>choose a file</u></span><small>Sent only when you click Search image.</small></div>
+     <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden><div id="image-actions" class="image-actions" hidden><span id="image-name"></span><button id="clear-image" class="text-button btn">Remove</button><button id="upload-image" class="primary btn btn--primary">Search image <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button></div>
+     <p id="image-info" class="search-meta"></p>
+    </div>
+   </div>
+  </section>
+  <section class="quicklinks" aria-label="Quick links">
+   <div id="links" class="link-grid"></div>
+   <button id="edit-links" class="icon-button" title="Manage quick links" aria-label="Manage quick links" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+  </section>
+ </main>
+ <footer>
+  <nav aria-label="Page tools">
+   <button id="focus-toggle" class="icon-button" title="Focus mode" aria-label="Focus mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></svg></button>
+   <button id="help-open" class="icon-button" title="Keyboard shortcuts" aria-label="Keyboard shortcuts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/></svg></button>
+   <button id="customize" class="icon-button" title="Customize PondStart" aria-label="Customize PondStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>
+   <button id="open-pond" class="icon-button" title="Pond colors and wildlife" aria-label="Pond colors and wildlife" aria-haspopup="dialog" aria-controls="pond-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6q2.5-3 5 0t5 0 5 0 5 0M2 12q2.5-3 5 0t5 0 5 0 5 0M2 18q2.5-3 5 0t5 0 5 0 5 0"/></svg></button>
+   <button id="motion" class="icon-button" title="Pause pond animation" aria-label="Pause pond animation"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none">
+    <polygon class="play" points="6.5,3.5 20,12 6.5,20.5"/>
+    <g class="pause"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></g>
+   </g></svg></button>
+  </nav>
+ </footer>
+ <dialog id="pond-dialog" aria-labelledby="pond-title">
+  <div class="dialog-header">
+   <button id="life-back" class="icon-button" title="Back to Pond life" aria-label="Back to Pond life" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+   <div class="pond-heading"><h2 id="pond-title">Pond life</h2><span id="active-preset" hidden></span></div>
+   <div id="preset-actions">
+    <button id="browse-presets" class="secondary" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Presets</button>
+    <button id="save-preset" class="secondary" aria-label="Save pond preset" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Save</button>
+   </div>
+   <button class="close" data-close="pond-dialog" aria-label="Close pond controls" autofocus>×</button>
+  </div>
+  <div id="pond-overview" class="pond-content">
+   <h3 id="palette-title">Color palette</h3>
+   <div id="palettes" role="group" aria-labelledby="palette-title"></div>
+   <div class="wildlife-heading"><h3 id="wildlife-title">Wildlife</h3><small>Choose a species to edit</small></div>
+   <div id="wildlife" role="group" aria-labelledby="wildlife-title"></div>
+  </div>
+  <div id="life-editor" class="pond-content" hidden>
+   <div class="life-sample">
+    <canvas id="life-preview" aria-hidden="true"></canvas>
+    <label>Show in pond<input type="checkbox" role="switch" id="life-visible"></label>
+   </div>
+   <div id="life-ranges"></div>
+   <label class="setting-row life-colors">Colors<select id="life-palette"></select></label>
+   <div id="life-colors"></div>
+  </div>
+  <div class="dialog-footer">
+   <button id="restore-pond" title="Reset pond style" class="text-button">Reset pond style</button>
+   <button id="pond-environment" class="secondary" aria-haspopup="dialog" aria-controls="environment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18M7 20h10M6 16a6 6 0 0 1 12 0M12 3v3M4 7l2 2m14-2-2 2"/></svg>Environment</button>
+   <button id="pond-effects" class="secondary" aria-haspopup="dialog" aria-controls="effects-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14a4 4 0 1 1 0-8 6.5 6.5 0 0 1 12 1 3.5 3.5 0 0 1 0 7M8 17l-2 4m7-5-2 5m7-4-2 4"/></svg>Weather</button>
+   <button class="primary btn btn--primary" data-close="pond-dialog">Done</button>
+  </div>
+ </dialog>
+ <dialog id="environment" aria-labelledby="environment-title">
+  <div class="dialog-header">
+   <h2 id="environment-title">Pond environment</h2>
+   <button class="close" data-close="environment" aria-label="Close environment">×</button>
+  </div>
+  <div id="env-tabs" role="group" aria-label="Pond settings">
+   <button data-env="cycle">Day cycle</button><button data-env="season">Seasons</button>
+   <button data-env="rule">Shuffle</button><button data-env="share">Sharing</button>
+  </div>
+  <div class="env-body">
+   <div id="env-view"><canvas width="744" height="182" id="env-scene" aria-hidden="true"></canvas><span id="env-status"></span></div>
+   <section id="env-cycle">
+    <label class="setting-row">Living day cycle<input type="checkbox" role="switch" id="cycle-enabled"></label>
+    <p class="muted" id="cycle-note"></p>
+    <p id="sun-credit" class="muted" hidden>Sunrise and sunset by <a class="weather-source" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></p>
+    <fieldset>
+     <label class="setting-row">Lighting<select id="cycle-source"><option value="clock">Device clock</option><option value="solar">Sunrise & sunset</option><option value="fixed">Fixed time</option></select></label>
+     <label class="setting-row">Time of day<select id="cycle-phase"><option value="dawn">Dawn</option><option value="day">Midday</option><option value="dusk">Sunset</option><option value="night">Night</option></select></label>
+     <label class="life-range">Strength<input type="range" min="1" max="100" id="cycle-strength"><output for="cycle-strength"></output></label>
+     <label class="setting-row">Water reflections<input type="checkbox" role="switch" id="cycle-reflections"></label>
+     <label class="setting-row">Slow wildlife at night<input type="checkbox" role="switch" id="cycle-activity"></label>
+    </fieldset>
+   </section>
+   <section id="env-season" hidden>
+    <label class="setting-row">Seasonal effects<input type="checkbox" role="switch" id="season-enabled"></label>
+    <fieldset>
+     <label class="setting-row">Season<select id="season-mode"><option value="auto">From calendar</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option><option value="mix">Custom mix</option></select></label>
+     <label class="setting-row">Hemisphere<select id="season-hemisphere"><option value="north">Northern</option><option value="south">Southern</option></select></label>
+     <label class="life-range">Drift speed<input type="range" min="0" max="200" id="season-speed"><output for="season-speed"></output></label>
+     <div id="season-layers">
+      <div data-motif="petals"><label class="setting-row">Cherry blossoms<input type="checkbox" role="switch" id="petals-enabled"></label><label class="life-range">Amount<input type="range" min="1" max="200" id="petals-amount"><output for="petals-amount"></output></label></div>
+      <div data-motif="fireflies"><label class="setting-row">Fireflies<input type="checkbox" role="switch" id="fireflies-enabled"></label><label class="life-range">Amount<input type="range" min="1" max="200" id="fireflies-amount"><output for="fireflies-amount"></output></label></div>
+      <div data-motif="leaves"><label class="setting-row">Autumn leaves<input type="checkbox" role="switch" id="leaves-enabled"></label><label class="life-range">Amount<input type="range" min="1" max="200" id="leaves-amount"><output for="leaves-amount"></output></label></div>
+      <div data-motif="snow"><label class="setting-row">Snowflakes<input type="checkbox" role="switch" id="snow-enabled"></label><label class="life-range">Amount<input type="range" min="1" max="200" id="snow-amount"><output for="snow-amount"></output></label></div>
+     </div>
+    </fieldset>
+    <p class="muted">Choose Custom mix to combine effects. Weather layers stay independent.</p>
+   </section>
+   <section id="env-rule" hidden>
+    <label class="setting-row">Use a smart shuffle rule<input type="checkbox" role="switch" id="rule-enabled"></label>
+    <p id="rule-note" class="muted"></p>
+    <fieldset>
+     <label class="life-range">Weight<input type="range" min="1" max="10" id="rule-weight"><output for="rule-weight"></output></label>
+     <label class="setting-row">Only during these hours<input type="checkbox" role="switch" id="rule-timed"></label>
+     <div id="rule-time"><label>From<input id="rule-from" type="time" required></label><label>Until<input id="rule-to" type="time" required></label></div>
+     <label class="setting-row">Local weather<select id="rule-weather"><option value="any">Any weather</option><option value="clear">Clear</option><option value="cloud">Cloudy</option><option value="fog">Fog</option><option value="drizzle">Drizzle</option><option value="rain">Rain</option><option value="storm">Storm</option><option value="snow">Snow</option><option value="wind">Windy (20+ km/h)</option></select></label>
+     <label class="setting-row">Calendar season<select id="rule-season"><option value="any">All seasons</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
+     <p class="muted">Uses device time and fresh local weather. Overnight hours work across midnight. Equal times mean all day.</p>
+    </fieldset>
+   </section>
+   <section id="env-share" hidden>
+    <label class="setting-row">Allow pond file export<input type="checkbox" role="switch" id="share-enabled"></label>
+    <p class="muted">The file includes the pond name. Check it before sharing. Your location, notes, links, logo and other presets stay private.</p>
+    <fieldset>
+     <h3>Include in the file</h3>
+     <p class="muted">The pond name, wildlife and colors are always included.</p>
+     <label class="setting-row">Pond weather<input type="checkbox" role="switch" id="share-weather"></label>
+     <label class="setting-row">Day cycle<input type="checkbox" role="switch" id="share-cycle"></label>
+     <label class="setting-row">Seasonal effects<input type="checkbox" role="switch" id="share-season"></label>
+     <label class="setting-row">Shuffle rule<input type="checkbox" role="switch" id="share-rule"></label>
+     <button id="download-pond" class="secondary">Download .pond.json</button>
+    </fieldset>
+   </section>
+  </div>
+  <div class="dialog-footer">
+   <button class="text-button" id="env-reset">Reset tab</button>
+   <button id="env-save" class="secondary">Save preset</button>
+   <button id="env-apply" class="primary">Apply</button>
+  </div>
+ </dialog>
+ <dialog id="effects-dialog" aria-labelledby="effects-title">
+  <div class="dialog-header">
+   <h2 id="effects-title">Pond weather</h2>
+   <button class="close" data-close="effects-dialog" aria-label="Close pond weather">×</button>
+  </div>
+  <div class="effects-content">
+   <div id="weather-modes" role="group" aria-label="Pond weather mode">
+    <button data-weather-mode="off">Off</button>
+    <button data-weather-mode="live">Live</button>
+    <button data-weather-mode="manual">Manual</button>
+   </div>
+   <div id="effects-pond-off" hidden>Turn on the pond to see effects. <button class="text-button" id="enable-pond">Show pond</button></div>
+   <p id="effects-note" class="muted"></p>
+   <div id="live-effects" hidden>
+    <small>Weather by <a class="weather-source" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></small>
+    <div class="life-range">
+     <label for="live-intensity">Intensity</label>
+     <input type="range" min="1" max="200" id="live-intensity">
+     <output for="live-intensity"></output>
+    </div>
+   </div>
+   <div id="manual-effects" hidden>
+    <div id="weather-layers"></div>
+    <div class="effects-tools">
+     <button class="text-button" id="clear-effects">Clear all</button>
+     <button class="text-button" id="reset-effects">Reset mix</button>
+    </div>
+   </div>
+  </div>
+  <div class="dialog-footer">
+   <button class="secondary" id="save-weather-preset" aria-haspopup="dialog" aria-controls="preset-editor">+ Save pond preset</button>
+   <button class="primary" data-close="effects-dialog">Done</button>
+  </div>
+ </dialog>
+ <dialog id="preset-dialog" aria-labelledby="preset-title">
+  <div class="dialog-header">
+   <button class="icon-button" data-close="preset-dialog" aria-label="Back to Pond life" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+   <h2 id="preset-title">Pond presets</h2>
+   <button id="preset-current" class="secondary">+ Save current</button>
+  </div>
+  <div class="preset-library">
+   <div class="library-tools">
+   <div class="shuffle-row">
+    <label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-4m4-5c1-2 2-3 4-3h3m-3-3 3 3-3 3"/></svg>Shuffle on new tabs<input type="checkbox" role="switch" id="shuffle-toggle"></label>
+    <button id="choose-shuffle" aria-haspopup="dialog">Choose presets <span id="shuffle-count"></span><span aria-hidden="true">›</span></button>
+   </div>
+   <div class="pond-transfer">
+    <button class="text-button" id="import-pond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v5h16v-5M12 15V3m-5 5 5-5 5 5"/></svg>Import pond</button>
+    <input type="file" id="pond-file" accept=".json,application/json" hidden>
+    <button class="text-button" id="share-current"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></svg><span>Share current pond</span></button>
+   </div>
+   </div>
+   <section id="personal-ponds" hidden>
+    <h3>My presets</h3>
+    <div id="custom-ponds" class="preset-grid"></div>
+   </section>
+   <section>
+    <h3>Weather presets</h3>
+    <div id="weather-ponds" class="preset-grid"></div>
+   </section>
+   <section>
+    <h3>Classic presets</h3>
+    <div id="built-in-ponds" class="preset-grid"></div>
+   </section>
+  </div>
+  <div class="dialog-footer">
+   <div id="preset-detail" role="status"></div>
+   <button class="primary" id="apply-preset" disabled>Apply preset</button>
+  </div>
+ </dialog>
+ <dialog id="shuffle-dialog" aria-labelledby="shuffle-title">
+  <div class="dialog-header">
+   <h2 id="shuffle-title">Shuffle presets</h2>
+   <button class="close" data-close="shuffle-dialog" aria-label="Cancel shuffle changes">×</button>
+  </div>
+  <div class="shuffle-content">
+   <label class="setting-row">Shuffle on new tabs<input type="checkbox" role="switch" id="shuffle-enabled"></label>
+   <label class="setting-row">Smart shuffle<input type="checkbox" role="switch" id="shuffle-smart"></label>
+   <p class="muted" id="smart-note">Times use your device clock. Weather filters need a fresh local reading. If nothing matches, your manual pond stays active.</p>
+   <p class="muted" id="shuffle-note">Each new tab picks a pond from your selection. Open tabs keep their current pond.</p>
+   <div class="shuffle-tools">
+    <span id="shuffle-summary" role="status"></span>
+    <button class="text-button" id="shuffle-all">Select all</button>
+    <button class="text-button" id="shuffle-none">Clear</button>
+   </div>
+   <div id="shuffle-list"></div>
+  </div>
+  <div class="dialog-footer">
+   <button class="text-button" data-close="shuffle-dialog">Cancel</button>
+   <button class="primary" id="shuffle-save">Save selection</button>
+  </div>
+ </dialog>
+ <dialog id="preset-editor" class="small-dialog" aria-labelledby="preset-edit-title">
+  <form id="preset-form">
+   <div class="dialog-header">
+    <h2 id="preset-edit-title">Save pond preset</h2>
+    <button class="close" type="button" data-close="preset-editor" aria-label="Close preset editor">×</button>
+   </div>
+   <div class="stack preset-fields">
+    <label>Preset name<input type="text" id="preset-name" maxlength="40" autocomplete="off" required autofocus></label>
+    <label id="replace-row" hidden><input type="checkbox" id="replace-preset">Replace settings with my current pond</label>
+    <div id="preset-summary" class="muted"></div>
+    <label id="include-weather-row"><input type="checkbox" role="switch" id="include-weather" aria-describedby="preset-weather">Include pond weather</label>
+    <div id="preset-weather"></div>
+    <div id="preset-environment" class="muted"></div>
+    <div class="preset-setup">
+     <button type="button" class="secondary" id="preset-options">Environment &amp; rules</button>
+     <button type="button" class="secondary" id="preset-share">Sharing</button>
+    </div>
+    <p id="import-review" class="muted" hidden>This adds a copy to My presets. It won’t replace your current pond. Select all in Shuffle includes new imports.</p>
+    <p id="preset-error" role="alert" hidden></p>
+   </div>
+   <div class="dialog-footer">
+    <button id="delete-preset" class="danger" type="button" hidden>Delete</button>
+    <button class="text-button" type="button" data-close="preset-editor">Cancel</button>
+    <button class="primary" id="confirm-preset" type="submit">Save preset</button>
+   </div>
+  </form>
+ </dialog>
+ <dialog id="notes-dialog" class="small-dialog" aria-labelledby="notes-title">
+  <div class="dialog-header"><h2 id="notes-title">Notes</h2><button class="close btn" data-close="notes-dialog" aria-label="Close notes">×</button></div>
+  <textarea id="notes" maxlength="100000" aria-label="Your local notes" placeholder="Write a note. It stays on this device." spellcheck="true" autofocus></textarea>
+  <div class="dialog-footer"><span id="note-status" role="status">Saved on this device</span><button class="secondary btn btn--secondary" data-close="notes-dialog">Done</button></div>
+ </dialog>
+ <dialog id="links-dialog" class="small-dialog" aria-labelledby="links-title">
+  <div class="dialog-header"><h2 id="links-title">Quick links</h2><button class="close btn" data-close="links-dialog" aria-label="Close quick links">×</button></div>
+  <div id="link-list"></div>
+  <div class="dialog-footer"><button id="add-link" class="secondary btn btn--secondary">+ Add link</button><button class="primary btn btn--primary" data-close="links-dialog">Done</button></div>
+ </dialog>
+ <div id="toast" popover="manual" role="status" aria-live="polite" hidden></div>
+ <dialog aria-labelledby="settings-title" id="settings" class="settings-dialog">
+  <div class="dialog-header">
+   <h2 id="settings-title">Customize PondStart</h2>
+   <button class="close" data-close="settings" aria-label="Close customization">×</button>
+  </div>
+  <div id="settings-tabs" role="tablist" aria-label="Settings">
+   <button id="settings-tab-home" role="tab" aria-controls="panel-home" aria-selected="true" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg>Home</button>
+   <button id="settings-tab-logo" role="tab" aria-controls="panel-logo" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6 10l11-5 2 2-5 11-10 2Zm0 0 6.5-6.5M15 5l3-3 4 4-3 3"/><circle cx="12" cy="12" r="2"/></svg>Logo</button>
+   <button id="settings-tab-pond" role="tab" aria-controls="panel-pond" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6q2.5 3 5 0t5 0 5 0 5 0M2 12q2.5 3 5 0t5 0 5 0 5 0M2 18q2.5 3 5 0t5 0 5 0 5 0"/></svg>Pond</button>
+   <button id="settings-tab-weather" role="tab" aria-controls="panel-weather" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="4"/><path d="M9 1v1M3.4 3.4l.8.8M1 9h1m1.4 5.6.8-.8M14.6 3.4l-.8.8M10 20h9a3.5 3.5 0 1 0-.3-7 5 5 0 0 0-9.6 1A3 3 0 0 0 10 20Z"/></svg>Weather</button>
+   <button id="settings-tab-search" role="tab" aria-controls="panel-search" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15.2 15.2 5.6 5.6"/></svg>Search</button>
+   <button id="settings-tab-backup" role="tab" aria-controls="panel-backup" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a9 9 0 1 1-1.7 10M5 1v5h5M12 7v5l3 2"/></svg>Backup</button>
+  </div>
+  <div class="settings-content">
+   <div id="panel-home" role="tabpanel" aria-labelledby="settings-tab-home">
+    <section>
+     <h3>Page theme</h3>
+     <div class="theme-options"><button data-theme-choice="charcoal"><span class="swatch charcoal"></span>Charcoal</button><button data-theme-choice="midnight"><span class="swatch midnight"></span>Midnight</button><button data-theme-choice="paper"><span class="swatch paper"></span>Paper</button></div>
+     <label class="setting-row">Accent color<input id="accent" type="color" value="#dc143c"></label>
+    </section>
+    <section>
+     <h3>Greeting &amp; clock</h3>
+     <label class="setting-row">Show greeting<input id="show-greeting" type="checkbox" role="switch"></label>
+     <label class="setting-row" id="name-row">Greeting name<input id="greeting-name" maxlength="32" placeholder="No name" autocomplete="off"></label>
+     <label class="setting-row">Show clock<input id="show-clock" type="checkbox" role="switch"></label>
+     <label class="setting-row" id="hour-row">12-hour time<input id="hour12" type="checkbox" role="switch"></label>
+    </section>
+   </div>
+   <div id="panel-logo" role="tabpanel" aria-labelledby="settings-tab-logo" hidden>
+    <section>
+     <div class="logo-toolbar">
+      <div id="logo-treatment" role="group" aria-label="Logo style">
+       <button data-treatment="crimson">Original</button>
+       <button data-treatment="original">Monochrome</button>
+       <button data-treatment="ascii">ASCII art</button>
+      </div>
+     </div>
+     <div id="ascii-sample"><canvas id="logo-sample" role="img" aria-label="ASCII logo preview" hidden></canvas></div>
+     <div id="ascii-options" hidden>
+      <div class="logo-selects">
+       <label>Color palette<select id="logo-style"></select></label>
+       <label>Fill style<select id="logo-fill"></select></label>
+      </div>
+      <div id="logo-colors"></div>
+     </div>
+    </section>
+    <section class="setting-row logo-upload">
+     <span>Personal logo<small>PNG, JPG or WebP up to 2 MB</small></span>
+     <div><button id="upload-logo" class="secondary">Choose image</button><button id="reset-logo" class="text-button">Reset</button></div>
+     <input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+    </section>
+   </div>
+   <div id="panel-pond" role="tabpanel" aria-labelledby="settings-tab-pond" hidden>
+    <section>
+     <h3>Pond display</h3>
+     <label class="setting-row">Show koi pond<input id="show-pond" type="checkbox" role="switch"></label>
+     <label class="setting-row" id="motion-row">Animation<select id="pond-motion"><option value="auto">Follow device</option><option value="playing">Play</option><option value="paused">Pause</option></select></label>
+    </section>
+    <section id="pond-tools">
+     <h3>Wildlife &amp; presets</h3>
+     <button class="setting-row menu-row" id="edit-pond" aria-haspopup="dialog" aria-controls="pond-dialog"><span>Colors &amp; wildlife<small>Choose animals, colors, size and speed.</small></span><span id="active-palette"></span></button>
+     <button class="setting-row menu-row" id="settings-env" aria-haspopup="dialog" aria-controls="environment"><span>Environment<small>Day cycle, seasons, shuffle rules and sharing.</small></span><span aria-hidden="true">›</span></button>
+     <button class="setting-row menu-row" id="settings-presets" aria-haspopup="dialog" aria-controls="preset-dialog"><span>Pond presets<small>Preview, apply or save a pond.</small></span><span id="preset-count"></span></button>
+     <button class="setting-row menu-row" id="settings-shuffle" aria-haspopup="dialog" aria-controls="shuffle-dialog"><span>Shuffle on new tabs<small>Choose which presets to include.</small></span><span id="shuffle-state"></span></button>
+    </section>
+   </div>
+   <div id="panel-weather" role="tabpanel" aria-labelledby="settings-tab-weather" hidden>
+    <section>
+     <form id="weather-form">
+      <label for="place-query">City or ZIP code</label>
+      <div><input type="search" id="place-query" maxlength="90" required minlength="2" autocomplete="off" placeholder="Seattle, WA or 98101"><button type="submit" class="secondary" id="find-place">Find</button></div>
+     </form>
+     <p id="place-message" role="status" class="muted"></p>
+     <div id="place-results" role="group" aria-label="Matching locations" hidden></div>
+     <small class="place-credit">Location search by <a class="weather-source" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> using <a class="weather-source" href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>.</small>
+     <div id="weather-detail" hidden>
+      <div class="weather-summary">
+       <span id="weather-icon" aria-hidden="true"></span>
+       <div><strong id="weather-location"></strong><small id="weather-status" role="status"></small><small>Weather by <a class="weather-source" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></small></div>
+       <button id="refresh-weather" class="text-button">Refresh</button>
+       <button id="remove-place" class="text-button">Remove</button>
+      </div>
+      <label class="setting-row">Show weather<input id="show-weather" type="checkbox" role="switch"></label>
+     </div>
+     <label class="setting-row">Temperature<select id="weather-units"><option value="F">Fahrenheit (°F)</option><option value="C">Celsius (°C)</option></select></label>
+     <button class="setting-row menu-row" id="weather-effects" aria-haspopup="dialog" aria-controls="effects-dialog">
+      <span>Pond effects<small>Choose live or manual weather and adjust intensity.</small></span>
+      <span id="weather-mode-summary"></span>
+     </button>
+    </section>
+    <section class="weather-credit">
+     <p class="muted">Find sends your search to <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Choose a place to share its coordinates for updates every 15 minutes. Location data by <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>. Weather data under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Temperatures are rounded and may be converted to °F. Pond effects interpret local conditions.</p>
+    </section>
+   </div>
+   <div id="panel-search" role="tabpanel" aria-labelledby="settings-tab-search" hidden>
+    <section>
+     <label class="setting-row">Open results in a new tab<input id="new-tab" type="checkbox" role="switch"></label>
+    </section>
+    <section>
+     <div class="section-heading"><h3>Custom search providers</h3><span id="provider-count" class="muted"></span></div>
+     <div id="custom-provider-list"></div>
+     <form id="provider-form" class="stack"><label>Name<input id="provider-name" required maxlength="40" placeholder="e.g. GitHub"></label><label>Search URL<input id="provider-template" required type="url" placeholder="https://github.com/search?q={query}"></label><small class="muted">Use HTTPS and put {query} after the host. HTTP works only on localhost or loopback addresses.</small><button class="secondary btn btn--secondary" type="submit">＋ Add provider</button></form>
+    </section>
+   </div>
+   <div id="panel-backup" role="tabpanel" aria-labelledby="settings-tab-backup" hidden>
+    <section>
+     <h3>Back up your start page</h3>
+     <p class="muted">This unencrypted JSON file includes notes, greeting, links, search providers, location coordinates, presets and your logo with any embedded metadata. Keep it private.</p>
+     <button id="export" class="secondary">Export settings ↓</button>
+    </section>
+    <section>
+     <h3>Restore a backup</h3>
+     <p class="muted">Restore only a backup you trust. Check where it sends searches and weather requests before replacing your settings and notes.</p>
+     <button id="import" class="secondary">Import backup ↑</button>
+     <input id="import-file" type="file" accept="application/json,.json" hidden>
+    </section>
+    <p class="muted">Your data stays in this browser. Searches go to your chosen provider. Weather requests go to Open-Meteo when enabled.</p>
+   </div>
+  </div>
+  <div class="dialog-footer"><span id="settings-status">Changes save automatically.</span><button class="primary btn btn--primary" data-close="settings">Done</button></div>
+ </dialog>
+ <dialog aria-labelledby="link-dialog-title" id="link-dialog" class="small-dialog"><div class="dialog-header"><h2 id="link-dialog-title">Add quick link</h2><button class="close btn" data-close="link-dialog" aria-label="Close quick link editor">×</button></div><form id="link-form" class="stack"><label>Name<input id="link-name" required maxlength="48" placeholder="GitHub"></label><label>Website<input id="link-url" required placeholder="https://github.com" inputmode="url"></label><div class="button-row"><button id="delete-link" class="danger" type="button" hidden>Delete link</button><button class="primary btn btn--primary" type="submit">Save link</button></div></form></dialog>
+ <dialog aria-label="Keyboard shortcuts" id="help" class="small-dialog"><div class="dialog-header"><h2>Keyboard shortcuts</h2><button class="close btn" data-close="help" aria-label="Close shortcuts">×</button></div><dl class="shortcut-list"><dt><kbd>/</kbd></dt><dd>Focus search</dd><dt><kbd>Alt</kbd> + <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd></dt><dd>Switch search type</dd><dt><kbd>Alt</kbd> + <kbd>F</kbd></dt><dd>Toggle focus mode</dd><dt><kbd>?</kbd></dt><dd>Show this help</dd><dt><kbd>Esc</kbd></dt><dd>Close a dialog or unfocus search</dd></dl><h3>Go straight to a provider</h3><p class="muted">Type a shortcut followed by your search.</p><div id="bang-list" class="bang-list"></div><p class="muted">New tabs initially focus your browser’s address bar. Click the page or press Tab before using page shortcuts. Ctrl+V in Reverse image accepts clipboard images without clipboard-read permission.</p></dialog>
+ <noscript>This start page needs JavaScript enabled.</noscript>
+</body></html>

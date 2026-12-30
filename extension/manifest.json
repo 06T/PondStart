@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "PondStart · ASCII New Tab",
+  "version": "2.1.2",
+  "description": "A living ASCII pond for your new tab, with weather, wildlife, search, quick links and private notes.",
+  "permissions": [
+    "storage",
+    "search"
+  ],
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "icons": {
+    "16": "assets/pondstart16.png",
+    "48": "assets/pondstart48.png",
+    "128": "assets/pondstart128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com; form-action https://saucenao.com https://iqdb.org"
+  },
+  "short_name": "PondStart"
+}
